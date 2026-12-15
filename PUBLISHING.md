@@ -22,10 +22,14 @@ Not for end users. Delete or keep private as you prefer.
 
 ## Unverified
 
-Written from the two public pages only; the reference at app.textspot.io/docs/api needs a login.
+Checked against the reference at app.textspot.io/docs/api on December 15, 2026, and now in the docs:
 
-- Request shape for sending to raw phone numbers, scheduling (`send_at`?) and MMS media.
-- Contact and list endpoint paths and fields.
-- Webhook payload fields, the event ID header's name, and whether `TextSpot-Signature` is hex or base64.
-- Whether the MCP endpoint speaks Streamable HTTP (assumed from "remote HTTP"; `server.json` says `streamable-http`).
+- [x] Request shape for sending to raw phone numbers (`to.phone_numbers`), scheduling (`send_at`) and MMS media (`media_url`).
+- [x] Contact and list endpoint paths and fields.
+- [x] The event ID header (`TextSpot-Event-Id`) and the signature format (`TextSpot-Signature: sha256=<hex>`).
+- [x] The MCP endpoint speaks Streamable HTTP (an `initialize` POST returned a JSON-RPC result, protocol `2025-06-18`).
+
+Still open:
+
+- The fields inside each webhook event's `data` object. The reference documents only the envelope.
 - Builder UI steps in `guides/ai-builders.md` come from vendor docs via search summaries, not hands-on tests.

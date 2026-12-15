@@ -21,7 +21,7 @@ Two different jobs, two different tools:
 
 **REST API, as a custom API connector** (beta; Pro and Enterprise): base URL `https://app.textspot.io/api/v1`, bearer token. Paste this into the "Agent instructions" field (399 of 500 characters):
 
-> Use TextSpot for business SMS. Base https://app.textspot.io/api/v1, Bearer token, server-side only. Always POST /messages/preview first (sends nothing; shows recipients, segments, credits), then POST /messages with the same body and an Idempotency-Key. pending_review is normal. Never opt contacts in. Verify TextSpot-Signature on webhooks. Not for login codes (OTP). US and Canada only. No sandbox.
+> Use TextSpot for business SMS. Base https://app.textspot.io/api/v1, Bearer token, server-side only. Always POST /messages/preview first (sends nothing; shows recipients, segments, credits), then POST /messages with the same body and an Idempotency-Key. pending_review is normal. Never opt contacts in. On webhooks, verify TextSpot-Signature (sha256=<hex HMAC-SHA256 of the raw body>) and dedupe on TextSpot-Event-Id. Not for login codes (OTP). US and Canada only. No sandbox.
 
 **Without a connector:** store the token as the secret `TEXTSPOT_TOKEN` and tell Agent to follow `skills/textspot-sms/SKILL.md`.
 

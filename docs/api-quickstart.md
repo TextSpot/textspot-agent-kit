@@ -88,13 +88,71 @@ export async function sendReminder(contactId, appointmentId, body) {
 }
 ```
 
+### Other send options
+
+The send body takes these fields (preview takes the same ones):
+
+| Field | What it does |
+|---|---|
+| `to` | Exactly one of `contact_ids`, `phone_numbers` or `list_id`. Up to 1,000 ids or numbers per request. |
+| `to.phone_numbers` | Raw numbers in any U.S. or Canadian format. Numbers that are not contacts yet are added as contacts. |
+| `body` | The text, up to 1,600 characters. Merge tags such as `{firstName}` are allowed. |
+| `media_url` | An https URL of a picture to send by MMS. |
+| `send_at` | An ISO 8601 time, with any offset, to schedule the send. Leave it out to send now. |
+| `allow_overage` | `true` to confirm a send that goes past the plan's credits. Without it the send is refused with `overage_confirmation_required`. |
+
+```json
+{
+  "to": { "phone_numbers": ["+16165550123"] },
+  "body": "Your order is ready for pickup.",
+  "media_url": "https://example.com/receipt.png",
+  "send_at": "2026-12-20T09:00:00-05:00"
+}
+```
+
+- `POST /contacts/{id}/messages` is a shortcut for one contact. It takes `body`, `media_url`, `send_at` and `allow_overage`.
+- A send's `status` is one of `pending_review`, `held_for_review`, `scheduled`, `sending`, `sent`, `rejected` or `cancelled`. The two review statuses are normal for a new send.
+- `GET /messages/{id}` returns delivery `stats`. `GET /messages/{id}/recipients` returns each text's delivery status.
+- `DELETE /messages/{id}` cancels a send that has not started.
+- A send that cannot go out is refused with `422` and the first blocking `code`.
+
+## Contacts and lists
+
+Source for this section and the next: the API reference at https://app.textspot.io/docs/api (read December 15, 2026).
+
+| Call | Notes |
+|---|---|
+| `POST /contacts` | Creates or updates by `phone_number` (required). Optional `first_name`, `last_name`, `custom_fields` keyed by custom field id (`cf_...`), and `list_ids` (up to 50; adds to lists, never removes). Returns `201` when created, `200` when the number already existed. |
+| `GET /contacts` | Newest first. Filters: `phone_number` (exact), `list_id`, `q` (name or phone search), `opted_out`, `updated_since` (ISO 8601). |
+| `GET /contacts/{id}` | One contact. |
+| `PATCH /contacts/{id}` | Partial update of `phone_number`, `first_name`, `last_name`, `custom_fields`. |
+| `DELETE /contacts/{id}` | Deletes the contact. |
+| `POST /contacts/{id}/opt-out` | Opts the contact out. There is no opt-in call. |
+| `GET /contacts/{id}/messages` | The conversation with a contact. |
+| `GET /lists`, `POST /lists` | List (search by name with `q`) or create with `name` and optional `description`. |
+| `GET`, `PATCH`, `DELETE /lists/{id}` | Read, rename or delete a list. Deleting keeps the contacts. A list used by a keyword returns `409 list_has_keywords`. |
+| `GET /lists/{id}/contacts` | The list's members. |
+| `POST /lists/{id}/contacts` | Add up to 1,000 members with `contact_ids`, or with `contacts` (each needs `phone_number`; created or updated first). Returns `added`, `already_in_list` and `created` counts. |
+| `DELETE /lists/{id}/contacts/{contact}` | Removes the member; the contact is kept. |
+
+A contact comes back as `id`, `phone_number`, `first_name`, `last_name`, `opted_out`, `undeliverable`, `custom_fields`, `list_ids`, `created_at`, `updated_at`. A list comes back as `id`, `name`, `description`, `contact_count`, `created_at`, `updated_at`.
+
+## Conventions
+
+- **Ids** are opaque strings with a type prefix: contacts `c_`, lists `g_`, sends `d_`, texts `m_`, custom fields `cf_`, webhooks `wh_`.
+- **Times** are ISO 8601. Responses are in UTC.
+- **Pagination:** list endpoints return `{ "data": [...], "next_cursor": "..." }`. Pass `cursor=<next_cursor>` for the next page and stop when `next_cursor` is `null`. `limit` is 1 to 100, default 25.
+- **Errors** look like `{ "error": { "code": "...", "message": "...", "details": {} } }`. Match on `code`. Validation errors use `validation_failed`, with field messages in `details`.
+- **Scopes:** a token only has the scopes it was issued with (`account:read`, `contacts:read`, `contacts:write`, `custom_fields:write`, `lists:read`, `lists:write`, `messages:read`, `messages:send`, `webhooks:manage`). A call outside them returns `403 forbidden_scope`. `GET /me` lists the token's scopes.
+
 ## What the API covers
 
 - **Contacts:** create or update by phone number, edit, delete, search, filter, opt out.
 - **Lists:** create, rename, delete, add and remove members, list members.
 - **Sends:** preview, send to contacts, phone numbers or a list, schedule, MMS image, cancel a scheduled send.
 - **Results:** list sends, per-recipient delivery, inbound messages, full conversation with a contact.
-- **Reference data (read-only):** custom fields, keywords, templates.
+- **Custom fields:** list, create, rename, delete (`POST`, `PATCH`, `DELETE /custom-fields`).
+- **Reference data (read-only):** keywords, templates.
 - **Webhooks:** create, update, delete, rotate the signing secret, send a test event.
 - **Account:** sending status, credit usage, token permissions.
 
@@ -103,4 +161,4 @@ export async function sendReminder(contactId, appointmentId, body) {
 - No self-serve tokens or OAuth yet.
 - No sandbox; preview is the safe test.
 - Not for one-time passcodes.
-- Templates, keywords and custom fields are read-only.
+- Templates and keywords are read-only.

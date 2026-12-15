@@ -53,14 +53,17 @@ curl -X POST https://app.textspot.io/api/v1/messages \
 ```
 
 - Derive the idempotency key from the business event (`appt-<id>-reminder`), not from a random value, so retries of the same event reuse it.
-- To send to a list, use `"to": { "list_id": "g_..." }`.
-- A new send usually starts as `pending_review`. That is normal; do not treat it as a failure or retry it.
+- `to` takes exactly one of `contact_ids`, `phone_numbers` or `list_id`. For a list, use `"to": { "list_id": "g_..." }`. For raw numbers, use `"to": { "phone_numbers": ["+16165550123"] }`; numbers that are not contacts yet are added as contacts.
+- To schedule, add `"send_at"` with an ISO 8601 time. Leave it out to send now. `DELETE /messages/{id}` cancels a send that has not started.
+- To send a picture by MMS, add `"media_url"` with an https URL.
+- A new send usually starts as `pending_review` or `held_for_review`. That is normal; do not treat it as a failure or retry it.
 - A send that would exceed the plan's credits fails with `overage_confirmation_required`. Surface that to the user; do not auto-confirm.
 - Rate limits: 120 requests a minute per account, 30 sends a minute. On `429`, wait for the `Retry-After` header.
 
 ## Conventions
 
-- IDs are prefixed: `c_` contact, `g_` list, `d_` send.
+- IDs are prefixed: `c_` contact, `g_` list, `d_` send, `m_` text, `cf_` custom field, `wh_` webhook.
+- `POST /contacts` creates or updates a contact by `phone_number`, with optional `first_name`, `last_name`, `custom_fields` (keyed by `cf_` id) and `list_ids`.
 - Phone numbers are accepted in any U.S. or Canadian format and returned in E.164.
 - Lists page with a cursor, up to 100 items at a time.
 - Errors carry a stable `code`. Match on the code, not the message text.
@@ -75,14 +78,15 @@ curl -X POST https://app.textspot.io/api/v1/messages \
 
 ## Receiving replies and status: webhooks
 
-Register an HTTPS endpoint in TextSpot. Events: `message.received`, `message.status_updated`, `contact.opted_out`, `contact.opted_in`, `link.visited`, `web_form.signup`.
+Register an HTTPS endpoint with `POST /webhooks` (`url`, `events`). Store the `secret` (`whsec_...`) from the response; it is shown only once. Events: `message.received`, `message.status_updated`, `contact.opted_out`, `contact.opted_in`, `link.visited`, `web_form.signup`.
 
-- Verify the `TextSpot-Signature` header: a SHA-256 HMAC of the **raw** request body made with the webhook's signing secret. Read the raw body before any JSON parsing.
-- Dedupe on the event ID header.
-- Answer 2xx within 10 seconds; do slow work after responding. An endpoint that keeps failing is switched off.
+- Each delivery's body is `{ "id": "evt_...", "type": "...", "created_at": "...", "account_id": "...", "data": { } }`.
+- Verify the `TextSpot-Signature` header. Its value is `sha256=<hex>`: an HMAC-SHA256 of the **raw** request body keyed with the webhook's secret, hex-encoded. Read the raw body before any JSON parsing and compare in constant time.
+- Dedupe on the `TextSpot-Event-Id` header (the same value as the body `id`). Failed deliveries are retried.
+- Answer 2xx within 10 seconds; do slow work after responding. An endpoint that keeps failing is switched off; re-enable it with `PATCH /webhooks/{id}` and `{"enabled": true}`.
 
 ## What the docs here do not cover
 
-This skill is written from TextSpot's public pages. Exact request and response fields beyond the examples above (sending to raw phone numbers, scheduling, MMS media, contact upserts, webhook payload shapes and header names) are in the full reference at https://app.textspot.io/docs/api, which requires a TextSpot login. If a field is not shown here, ask the user to paste the relevant part of the reference. Do not guess field names.
+The fields inside a webhook's `data` object are not documented for each event. Log a real event before relying on one. For any other field not shown here or in `docs/`, check the full reference at https://app.textspot.io/docs/api (requires a TextSpot login) or ask the user to paste the relevant part. Do not guess field names.
 
 More detail: `docs/api-quickstart.md`, `docs/webhooks.md` and `docs/mcp-server.md` in this repository.
