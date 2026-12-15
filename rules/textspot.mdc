@@ -1,0 +1,16 @@
+---
+description: Rules for adding SMS with the TextSpot API
+alwaysApply: false
+---
+
+When the user wants the app to send or receive business text messages, use the TextSpot REST API.
+
+- Base URL `https://app.textspot.io/api/v1`, header `Authorization: Bearer $TEXTSPOT_TOKEN`. Server-side only.
+- Every send is two calls: `POST /messages/preview` (sends nothing), then `POST /messages` with the same body and an `Idempotency-Key` header derived from the business event.
+- Stop if the preview's `can_send` is false. Show the user the segment count and credit estimate.
+- `pending_review` after a send is normal. Do not retry it.
+- Never build opt-in calls; the API only opts contacts out. Mirror `contact.opted_out` webhooks in the app's database.
+- Verify the `TextSpot-Signature` HMAC (SHA-256 of the raw body) on every webhook and answer 2xx within 10 seconds.
+- Do not use TextSpot for one-time passcodes or phone login. Tell the user to use a verification service.
+- U.S. and Canada only. No sandbox: test with preview, then the user's own number.
+- If a field is not in the docs you have, ask for the reference (https://app.textspot.io/docs/api). Do not guess field names.

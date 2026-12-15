@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.textspot/sms",
+  "title": "TextSpot SMS",
+  "description": "Preview and send business texts to your TextSpot contacts and lists, and read the replies.",
+  "version": "0.1.0",
+  "websiteUrl": "https://textspot.io/sms-mcp-server/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.textspot.io/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer YOUR_MCP_TOKEN. Request an MCP token at https://textspot.io/sms-mcp-server/ (paid plans).",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/TextSpot/textspot-agent-kit",
+    "source": "github"
+  }
+}

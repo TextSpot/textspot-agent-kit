@@ -1,0 +1,15 @@
+{
+  "name": "textspot",
+  "description": "TextSpot tools for AI coding agents: an SMS skill and the hosted TextSpot MCP server.",
+  "owner": {
+    "name": "TextSpot",
+    "url": "https://textspot.io"
+  },
+  "plugins": [
+    {
+      "name": "textspot",
+      "source": "./",
+      "description": "Add business SMS to an app with the TextSpot API, and text contacts from Claude through the TextSpot MCP server."
+    }
+  ]
+}

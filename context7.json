@@ -1,0 +1,12 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "TextSpot SMS API",
+  "description": "REST API and MCP server for business text messaging: preview-then-send, contacts, lists, replies and signed webhooks.",
+  "folders": ["docs", "skills"],
+  "rules": [
+    "Always call POST /messages/preview before POST /messages, and send with an Idempotency-Key header.",
+    "Do not use TextSpot for one-time passcodes; every send passes content review first.",
+    "The API can opt a contact out but never in.",
+    "Keep the API token on the server in TEXTSPOT_TOKEN; never ship it to the browser."
+  ]
+}
