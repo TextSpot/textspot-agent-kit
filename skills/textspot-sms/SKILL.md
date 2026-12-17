@@ -16,12 +16,12 @@ Do **not** use TextSpot for one-time passcodes or phone login. Every send passes
 Other limits to tell the user up front:
 
 - U.S. and Canada numbers only.
-- The API is a version 1 beta. Tokens are issued on request to accounts on a paid plan: https://textspot.io/sms-api/
+- Every TextSpot account can use the API, trials included. An account owner or admin creates the token in the app under Connect, API & MCP (choose REST API and pick scopes). It is shown once.
 - There is no sandbox. Every send reaches real phones and uses real credits. Test with the preview endpoint, then with the user's own phone number.
 
 ## Setup
 
-1. Ask the user for their TextSpot API token and store it as the environment variable `TEXTSPOT_TOKEN`. Never hard-code it, never expose it to browser code. All calls go from the server.
+1. Ask the user to create a REST API token in TextSpot (Connect, API & MCP) with only the scopes the app needs, and store it as the environment variable `TEXTSPOT_TOKEN`. Never hard-code it, never expose it to browser code. All calls go from the server.
 2. Base URL: `https://app.textspot.io/api/v1`
 3. Auth header: `Authorization: Bearer $TEXTSPOT_TOKEN`
 4. JSON in, JSON out.

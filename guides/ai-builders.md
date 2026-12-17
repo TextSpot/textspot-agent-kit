@@ -1,6 +1,6 @@
 # Using TextSpot in AI app builders
 
-How to add TextSpot to each builder today, without a catalog listing. The builder-side steps come from each vendor's documentation as of December 2026 and were not tested end to end; menu names may differ.
+How to add TextSpot to each builder today, without a catalog listing. API tokens are created in TextSpot under Connect, API & MCP. The MCP server signs in with OAuth, so most builders need only its URL. The builder-side steps come from each vendor's documentation as of December 2026 and were not tested end to end; menu names may differ.
 
 Two different jobs, two different tools:
 
@@ -15,7 +15,7 @@ Two different jobs, two different tools:
 2. Base URL `https://app.textspot.io/api/v1`, auth type bearer token, your TextSpot API token.
 3. In the connector's "Agent knowledge" section, upload `docs/api-quickstart.md` and `docs/webhooks.md` from this repo.
 
-**MCP server:** add a custom MCP server with URL `https://app.textspot.io/mcp` and the header `Authorization: Bearer YOUR_MCP_TOKEN`. In Lovable, MCP servers work in the build chat only, not in the published app.
+**MCP server:** add a custom MCP server with URL `https://app.textspot.io/mcp`, leave authentication on OAuth and approve the connection in TextSpot. In Lovable, MCP servers work in the build chat only, not in the published app.
 
 ## Replit
 
@@ -25,15 +25,15 @@ Two different jobs, two different tools:
 
 **Without a connector:** store the token as the secret `TEXTSPOT_TOKEN` and tell Agent to follow `skills/textspot-sms/SKILL.md`.
 
-**MCP server:** add a custom MCP server with the URL and Authorization header above.
+**MCP server:** add a custom MCP server with the URL above and sign in to TextSpot when asked.
 
 ## Bolt
 
-Add a custom MCP server: name `textspot`, URL `https://app.textspot.io/mcp`, HTTP transport, API-key auth with your MCP token. For the app itself, paste `AGENTS-snippet.md` into the project prompt and set `TEXTSPOT_TOKEN` as an environment variable.
+Add a custom MCP server: name `textspot`, URL `https://app.textspot.io/mcp`, HTTP transport, OAuth sign-in (or API-key auth with an MCP token). For the app itself, paste `AGENTS-snippet.md` into the project prompt and set `TEXTSPOT_TOKEN` as an environment variable.
 
 ## v0
 
-Add a custom MCP server with bearer auth, URL `https://app.textspot.io/mcp`. v0's MCP tools run at generation time only; the generated app must call the REST API with `TEXTSPOT_TOKEN` set in the Vercel project's environment variables.
+Add a custom MCP server with URL `https://app.textspot.io/mcp` and sign in to TextSpot, or use bearer auth with an MCP token. v0's MCP tools run at generation time only; the generated app must call the REST API with `TEXTSPOT_TOKEN` set in the Vercel project's environment variables.
 
 ## Cursor
 
@@ -43,22 +43,22 @@ Add a custom MCP server with bearer auth, URL `https://app.textspot.io/mcp`. v0'
 ```json
 {
   "mcpServers": {
-    "textspot": {
-      "url": "https://app.textspot.io/mcp",
-      "headers": { "Authorization": "Bearer YOUR_MCP_TOKEN" }
-    }
+    "textspot": { "url": "https://app.textspot.io/mcp" }
   }
 }
 ```
 
+Cursor shows a "Needs login" button next to the server. Click it and approve the connection in TextSpot.
+
 ## Claude Code
 
 ```bash
-claude mcp add --transport http textspot https://app.textspot.io/mcp \
-  --header "Authorization: Bearer YOUR_MCP_TOKEN"
+claude mcp add --transport http textspot https://app.textspot.io/mcp
 ```
 
-Or install this repo as a plugin, which adds the skill and the MCP server together (set `TEXTSPOT_MCP_TOKEN` first):
+Then run `/mcp`, select textspot and choose Authenticate.
+
+Or install this repo as a plugin, which adds the skill and the MCP server together:
 
 ```bash
 claude plugin marketplace add TextSpot/textspot-agent-kit

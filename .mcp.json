@@ -2,8 +2,7 @@
   "mcpServers": {
     "textspot": {
       "type": "http",
-      "url": "https://app.textspot.io/mcp",
-      "headers": { "Authorization": "Bearer ${TEXTSPOT_MCP_TOKEN}" }
+      "url": "https://app.textspot.io/mcp"
     }
   }
 }

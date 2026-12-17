@@ -13,12 +13,12 @@ Not for end users. Delete or keep private as you prefer.
 1. **Official MCP Registry** (self-serve, no review). `server.json` uses the name `io.textspot/sms`, so you prove control of textspot.io:
    - `mcp-publisher login dns --domain textspot.io` and add the apex TXT record it prints (`v=MCPv1; k=ed25519; p=<public key>`), or
    - serve the same string at `https://textspot.io/.well-known/mcp-registry-auth` (200, no redirect) and use `login http`.
-   - Then `mcp-publisher publish`. Once OAuth ships, remove the `headers` block and bump `version`.
+   - Then `mcp-publisher publish`. OAuth shipped December 17, 2026, so `server.json` has no `headers` block (version 0.2.0).
 2. **Context7**: submit the public repo at https://context7.com/add-library, then claim it.
 3. **Your own Claude Code marketplace**: works the moment the repo is public; nothing to submit.
 4. **cursor.directory**: https://cursor.directory/plugins/new, paste the repo URL.
 5. **Smithery / Glama**: self-serve listings for the remote server.
-6. **After OAuth**: Claude connectors directory and plugin bundle (https://claude.ai/directory/manage), the ChatGPT directory, then builder catalogs (Lovable partners, Replit partnerships, Vercel Marketplace).
+6. **Now that OAuth is live**: Claude connectors directory and plugin bundle (https://claude.ai/directory/manage), the ChatGPT directory, then builder catalogs (Lovable partners, Replit partnerships, Vercel Marketplace).
 
 ## Unverified
 

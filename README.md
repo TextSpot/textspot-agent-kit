@@ -2,7 +2,7 @@
 
 Everything an AI coding agent needs to add [TextSpot](https://textspot.io) business text messaging to an app, and to text your contacts from an AI assistant.
 
-TextSpot is a texting app with a REST API on top: contacts, lists, opt-outs, a shared reply inbox, carrier registration and content review come with the account. Every send starts with a preview that shows who gets the text and what it costs. The API and MCP server are in beta; tokens are issued on request to paid plans. Not for one-time passcodes. U.S. and Canada.
+TextSpot is a texting app with a REST API on top: contacts, lists, opt-outs, a shared reply inbox, carrier registration and content review come with the account. Every send starts with a preview that shows who gets the text and what it costs. Every account can use the API and the MCP server, trials included. Owners and admins create API tokens in the app under Connect, API & MCP, and AI assistants connect by signing in to TextSpot (OAuth). Not for one-time passcodes. U.S. and Canada.
 
 ## What is here
 
@@ -21,9 +21,9 @@ TextSpot is a texting app with a REST API on top: contacts, lists, opt-outs, a s
 
 ```bash
 # Claude Code plugin (skill + MCP server)
-export TEXTSPOT_MCP_TOKEN=your-mcp-token
 claude plugin marketplace add TextSpot/textspot-agent-kit
 claude plugin install textspot@textspot
+# then run /mcp in Claude Code, pick textspot and choose Authenticate
 
 # Skill only, for any agent
 npx skills add TextSpot/textspot-agent-kit
@@ -33,5 +33,6 @@ npx skills add TextSpot/textspot-agent-kit
 
 - SMS API: https://textspot.io/sms-api/
 - MCP server: https://textspot.io/sms-mcp-server/
-- API reference (login required): https://app.textspot.io/docs/api
+- API reference: https://app.textspot.io/docs/api
+- MCP setup guide: https://app.textspot.io/docs/mcp
 - Privacy: https://textspot.io/privacy-policy/

@@ -1,6 +1,6 @@
 # TextSpot SMS API quickstart
 
-Source: https://textspot.io/sms-api/ (read December 15, 2026). The API is a version 1 beta, so fields can change.
+Source: https://app.textspot.io/docs/api (read December 17, 2026). The API is version 1.
 
 ## Access
 
@@ -10,10 +10,10 @@ Source: https://textspot.io/sms-api/ (read December 15, 2026). The API is a vers
 | Auth | `Authorization: Bearer <token>` |
 | Format | JSON over HTTPS |
 | Coverage | U.S. and Canada |
-| Who can get a token | Accounts on a paid plan, on request during the beta |
+| Who can get a token | Every account, trials included. An owner or admin creates it in the app under Connect, API & MCP: choose REST API, pick scopes, copy the token. It is shown once |
 | Cost | No API fee. Texts use plan credits: 1 per segment per recipient, 3 per MMS recipient, 0 for replies |
 | Rate limits | 120 requests a minute per account, 30 sends a minute; `429` with `Retry-After` beyond that |
-| Full reference | https://app.textspot.io/docs/api (requires login) |
+| Full reference | https://app.textspot.io/docs/api |
 
 ## Preview
 
@@ -143,7 +143,7 @@ A contact comes back as `id`, `phone_number`, `first_name`, `last_name`, `opted_
 - **Times** are ISO 8601. Responses are in UTC.
 - **Pagination:** list endpoints return `{ "data": [...], "next_cursor": "..." }`. Pass `cursor=<next_cursor>` for the next page and stop when `next_cursor` is `null`. `limit` is 1 to 100, default 25.
 - **Errors** look like `{ "error": { "code": "...", "message": "...", "details": {} } }`. Match on `code`. Validation errors use `validation_failed`, with field messages in `details`.
-- **Scopes:** a token only has the scopes it was issued with (`account:read`, `contacts:read`, `contacts:write`, `custom_fields:write`, `lists:read`, `lists:write`, `messages:read`, `messages:send`, `webhooks:manage`). A call outside them returns `403 forbidden_scope`. `GET /me` lists the token's scopes.
+- **Scopes:** a token only has the scopes picked when it was created (`account:read`, `contacts:read`, `contacts:write`, `custom_fields:write`, `lists:read`, `lists:write`, `messages:read`, `messages:send`, `webhooks:manage`). A call outside them returns `403 forbidden_scope`. `GET /me` lists the token's scopes.
 
 ## What the API covers
 
@@ -156,9 +156,10 @@ A contact comes back as `id`, `phone_number`, `first_name`, `last_name`, `opted_
 - **Webhooks:** create, update, delete, rotate the signing secret, send a test event.
 - **Account:** sending status, credit usage, token permissions.
 
-## Beta limits
+## Limits
 
-- No self-serve tokens or OAuth yet.
+- REST API tokens work only on `/api/v1`. MCP tokens work only on `/mcp`. OAuth sign-in is for the MCP server, not the REST API.
+- To change a token's scopes, create a new token and revoke the old one.
 - No sandbox; preview is the safe test.
 - Not for one-time passcodes.
 - Templates and keywords are read-only.
